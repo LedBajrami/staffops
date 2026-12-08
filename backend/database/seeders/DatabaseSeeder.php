@@ -2,24 +2,32 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * One account per role for local development. Password for all: "password".
+     * The Super Admin is created first, so it gets id 1.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RolePermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $accounts = [
+            ['Super Admin', 'superadmin@staffops.test', 'super_admin'],
+            ['HR Admin', 'hr@staffops.test', 'hr_admin'],
+            ['Employee', 'employee@staffops.test', 'employee'],
+        ];
+
+        foreach ($accounts as [$name, $email, $roleKey]) {
+            User::factory()->create([
+                'name' => $name,
+                'email' => $email,
+                'role_id' => Role::where('key', $roleKey)->value('id'),
+            ]);
+        }
     }
 }
